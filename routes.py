@@ -31,12 +31,11 @@ def download_sample():
         return redirect(url_for('main.guest_download'))
     
     # Log the download attempt (anonymously)
-    log_entry = UserLog(
-        user_id=current_user.id if not current_user.is_anonymous else None,
-        action='download_sample',
-        details='Downloaded sampledata.zip',
-        ip_address=request.remote_addr
-    )
+    log_entry = UserLog()
+    log_entry.user_id = current_user.id if not current_user.is_anonymous else None
+    log_entry.action = 'download_sample'
+    log_entry.details = 'Downloaded sampledata.zip'
+    log_entry.ip_address = request.remote_addr
     db.session.add(log_entry)
     db.session.commit()
     
