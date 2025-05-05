@@ -19,6 +19,19 @@
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
+.membership-card {
+    border-left: 4px solid var(--bs-warning);
+    background-color: var(--bs-dark);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+.membership-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
 .api-key-display {
     background-color: var(--bs-dark);
     padding: 10px;
