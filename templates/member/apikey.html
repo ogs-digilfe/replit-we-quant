@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}API Key Management - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">API Key Management</h1>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Your API Key</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>API Key Usage:</strong> Use this key to access our data programmatically through REST API endpoints.
+                </div>
+                
+                {% set api_key = current_user.api_keys.filter_by(is_active=True).first() %}
+                {% if api_key %}
+                    <div class="mb-4">
+                        <label class="form-label">Your Active API Key:</label>
+                        <div class="api-key-display mb-3" id="api-key-display">
+                            {{ api_key.key }}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button id="copy-api-key" class="btn btn-outline-primary">
+                                <i class="fas fa-copy me-1"></i>Copy to Clipboard
+                            </button>
+                            <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#regenerateKeyModal">
+                                <i class="fas fa-sync-alt me-1"></i>Regenerate Key
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>Key created: {{ api_key.created_at.strftime('%Y-%m-%d') }}
+                            </small>
+                            {% if api_key.last_used %}
+                                <br>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>Last used: {{ api_key.last_used.strftime('%Y-%m-%d %H:%M') }}
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        You don't have an active API key.
+                    </div>
+                    <form action="{{ url_for('auth.regenerate_apikey') }}" method="POST">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-key me-1"></i>Generate API Key
+                        </button>
+                    </form>
+                {% endif %}
+                
+                <h5 class="mt-5 mb-3">API Usage Instructions</h5>
+                
+                <div class="accordion" id="apiInstructionsAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingList">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseList" aria-expanded="true" aria-controls="collapseList">
+                                List Available Files
+                            </button>
+                        </h2>
+                        <div id="collapseList" class="accordion-collapse collapse show" aria-labelledby="headingList" data-bs-parent="#apiInstructionsAccordion">
+                            <div class="accordion-body">
+                                <p>To get a list of all available files with your access level:</p>
+                                <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/list
+Header: X-API-Key: {{ api_key.key if api_key else 'your_api_key' }}</code></pre>
+                                <p>Example response:</p>
+                                <pre class="bg-dark text-light p-2 rounded"><code>{
+  "files": [
+    {
+      "id": 1,
+      "filename": "stock_prices.parquet",
+      "type": "member",
+      "description": "Historical stock prices",
+      "size_bytes": 1048576,
+      "data_date": "2023-12-31",
+      "uploaded_at": "2024-01-15T14:30:00"
+    },
+    ...
+  ],
+  "count": 10,
+  "user": {
+    "username": "member1",
+    "role": "member",
+    "downloads_used": 5,
+    "downloads_limit": 100
+  }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingDownload">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDownload" aria-expanded="false" aria-controls="collapseDownload">
+                                Download Files
+                            </button>
+                        </h2>
+                        <div id="collapseDownload" class="accordion-collapse collapse" aria-labelledby="headingDownload" data-bs-parent="#apiInstructionsAccordion">
+                            <div class="accordion-body">
+                                <p>To download a specific file:</p>
+                                <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/download/{file_id}
+Header: X-API-Key: {{ api_key.key if api_key else 'your_api_key' }}</code></pre>
+                                
+                                <p>To download data filtered by date (only records on or after the specified date will be included):</p>
+                                <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/download/{file_id}?date_from=2023-01-01
+Header: X-API-Key: {{ api_key.key if api_key else 'your_api_key' }}</code></pre>
+                                
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    The response will be a binary parquet file that you can save and process with tools like pandas, Apache Arrow, or other data analysis libraries.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingExample">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+                                Python Usage Example
+                            </button>
+                        </h2>
+                        <div id="collapseExample" class="accordion-collapse collapse" aria-labelledby="headingExample" data-bs-parent="#apiInstructionsAccordion">
+                            <div class="accordion-body">
+                                <p>Here's how to use our API with Python:</p>
+                                <pre class="bg-dark text-light p-2 rounded"><code>import requests
+import pandas as pd
+
+API_KEY = "{{ api_key.key if api_key else 'your_api_key' }}"
+BASE_URL = "{{ request.host_url.rstrip('/') }}/api"
+
+# List available files
+headers = {"X-API-Key": API_KEY}
+response = requests.get(f"{BASE_URL}/files/list", headers=headers)
+files = response.json()["files"]
+
+# Download a file with date filtering
+file_id = files[0]["id"]  # Get first file ID
+response = requests.get(
+    f"{BASE_URL}/files/download/{file_id}",
+    params={"date_from": "2023-01-01"},
+    headers=headers,
+    stream=True
+)
+
+# Save the file
+with open("downloaded_file.parquet", "wb") as f:
+    for chunk in response.iter_content(chunk_size=8192):
+        f.write(chunk)
+
+# Read with pandas
+df = pd.read_parquet("downloaded_file.parquet")
+print(df.head())</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingSecurity">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSecurity" aria-expanded="false" aria-controls="collapseSecurity">
+                                Security Best Practices
+                            </button>
+                        </h2>
+                        <div id="collapseSecurity" class="accordion-collapse collapse" aria-labelledby="headingSecurity" data-bs-parent="#apiInstructionsAccordion">
+                            <div class="accordion-body">
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-shield-alt me-2"></i>
+                                    <strong>API Key Security</strong>
+                                </div>
+                                <ul>
+                                    <li>Keep your API key confidential and secure</li>
+                                    <li>Don't hardcode your API key in version-controlled code</li>
+                                    <li>Use environment variables or secure secret management</li>
+                                    <li>Regenerate your key immediately if you suspect it has been compromised</li>
+                                    <li>Our API uses HTTPS encryption to protect your API key in transit</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Regenerate Key Modal -->
+<div class="modal fade" id="regenerateKeyModal" tabindex="-1" aria-labelledby="regenerateKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="regenerateKeyModalLabel">Regenerate API Key</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning!</strong> Regenerating the API key will invalidate any existing key. Any applications using the old key will need to be updated.
+                </div>
+                <p>Are you sure you want to regenerate your API key?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('auth.regenerate_apikey') }}" method="POST">
+                    <button type="submit" class="btn btn-warning">Regenerate Key</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Copy API key to clipboard functionality is already handled in main.js
+    });
+</script>
+{% endblock %}

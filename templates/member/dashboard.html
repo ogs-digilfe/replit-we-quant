@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Member Dashboard - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Member Dashboard</h1>
+            <a href="{{ url_for('main.member_files') }}" class="btn btn-primary">
+                <i class="fas fa-download me-1"></i>Download Files
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Account Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ current_user.username }}</p>
+                <p><strong>Email:</strong> {{ current_user.email }}</p>
+                <p><strong>Role:</strong> 
+                    <span class="badge bg-primary">Member</span>
+                </p>
+                <p><strong>Downloads Used:</strong> 
+                    <span class="badge bg-{{ 'danger' if current_user.download_count >= current_user.max_downloads else 'success' }}">
+                        {{ current_user.download_count }} / {{ current_user.max_downloads }}
+                    </span>
+                </p>
+                <p><strong>Member Since:</strong> {{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <a href="{{ url_for('main.profile') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-cog me-1"></i>Manage Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">API Access</h5>
+            </div>
+            <div class="card-body">
+                <p>Use your API key to access our data programmatically:</p>
+                
+                {% set api_key = current_user.api_keys.filter_by(is_active=True).first() %}
+                {% if api_key %}
+                    <div class="api-key-display mb-3" id="api-key-display">
+                        {{ api_key.key }}
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button id="copy-api-key" class="btn btn-outline-primary">
+                            <i class="fas fa-copy me-1"></i>Copy to Clipboard
+                        </button>
+                        <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#regenerateKeyModal">
+                            <i class="fas fa-sync-alt me-1"></i>Regenerate Key
+                        </button>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>This key was created on {{ api_key.created_at.strftime('%Y-%m-%d') }}
+                            {% if api_key.last_used %}
+                                and last used on {{ api_key.last_used.strftime('%Y-%m-%d %H:%M') }}
+                            {% endif %}
+                        </small>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No active API key found.</p>
+                    <div class="d-grid">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateKeyModal">
+                            <i class="fas fa-key me-1"></i>Generate API Key
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{{ url_for('main.member_files') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-download me-2"></i>Download Member Files
+                    </a>
+                    <a href="{{ url_for('main.guest_download') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-file-archive me-2"></i>Sample Files
+                    </a>
+                    <a href="#api-docs" class="list-group-item list-group-item-action" data-bs-toggle="collapse" aria-expanded="false">
+                        <i class="fas fa-code me-2"></i>API Documentation
+                    </a>
+                    <a href="{{ url_for('main.profile') }}#password" class="list-group-item list-group-item-action">
+                        <i class="fas fa-lock me-2"></i>Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="collapse mt-3" id="api-docs">
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">API Documentation</h5>
+        </div>
+        <div class="card-body">
+            <h6>List Available Files</h6>
+            <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/list
+Header: X-API-Key: your_api_key</code></pre>
+            
+            <h6 class="mt-4">Download File</h6>
+            <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/download/{file_id}
+Header: X-API-Key: your_api_key
+
+# Optional date filtering
+GET /api/files/download/{file_id}?date_from=2023-01-01
+Header: X-API-Key: your_api_key</code></pre>
+            
+            <h6 class="mt-4">Python Example</h6>
+            <pre class="bg-dark text-light p-2 rounded"><code>import requests
+import pandas as pd
+
+API_KEY = "your_api_key"
+BASE_URL = "https://your-domain.com/api"
+
+# List available files
+headers = {"X-API-Key": API_KEY}
+response = requests.get(f"{BASE_URL}/files/list", headers=headers)
+files = response.json()["files"]
+
+# Download a file with date filtering
+file_id = files[0]["id"]  # Get first file ID
+response = requests.get(
+    f"{BASE_URL}/files/download/{file_id}",
+    params={"date_from": "2023-01-01"},
+    headers=headers,
+    stream=True
+)
+
+# Save the file
+with open("downloaded_file.parquet", "wb") as f:
+    for chunk in response.iter_content(chunk_size=8192):
+        f.write(chunk)
+
+# Read with pandas
+df = pd.read_parquet("downloaded_file.parquet")
+print(df.head())</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Regenerate Key Modal -->
+<div class="modal fade" id="regenerateKeyModal" tabindex="-1" aria-labelledby="regenerateKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="regenerateKeyModalLabel">Regenerate API Key</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning!</strong> Regenerating the API key will invalidate any existing key. Any applications using the old key will need to be updated.
+                </div>
+                <p>Are you sure you want to regenerate your API key?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('auth.regenerate_apikey') }}" method="POST">
+                    <button type="submit" class="btn btn-warning">Regenerate Key</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate Key Modal -->
+<div class="modal fade" id="generateKeyModal" tabindex="-1" aria-labelledby="generateKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="generateKeyModalLabel">Generate API Key</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Generate a new API key for your account?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('auth.regenerate_apikey') }}" method="POST">
+                    <button type="submit" class="btn btn-primary">Generate Key</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

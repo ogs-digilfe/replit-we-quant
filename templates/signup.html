@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card auth-form shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0 text-center">Create an Account</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.signup') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control" id="username" name="username" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <button class="btn btn-outline-secondary password-toggle" type="button" data-target="password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Account Type</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user-tag"></i></span>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="guest">Guest User</option>
+                                <option value="member">Member User</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="passphrase-group">
+                        <label for="passphrase" class="form-label">Membership Passphrase</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-key"></i></span>
+                            <input type="text" class="form-control" id="passphrase" name="passphrase">
+                        </div>
+                        <div class="form-text text-muted">
+                            Required for Member access. The passphrase can be found in the members-only blog post.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Sign Up
+                        </button>
+                    </div>
+                </form>
+                
+                <hr>
+                <div class="text-center">
+                    <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.getElementById('role');
+        const passphraseGroup = document.getElementById('passphrase-group');
+        
+        // Toggle passphrase field visibility based on role selection
+        function togglePassphraseVisibility() {
+            if (roleSelect.value === 'member') {
+                passphraseGroup.style.display = 'block';
+                document.getElementById('passphrase').setAttribute('required', 'required');
+            } else {
+                passphraseGroup.style.display = 'none';
+                document.getElementById('passphrase').removeAttribute('required');
+            }
+        }
+        
+        // Initial state setup
+        togglePassphraseVisibility();
+        
+        // Add event listener
+        roleSelect.addEventListener('change', togglePassphraseVisibility);
+    });
+</script>
+{% endblock %}

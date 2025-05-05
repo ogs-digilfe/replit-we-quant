@@ -1,0 +1,104 @@
+/* Custom styles for the financial data portal */
+
+/* Utility classes */
+.bg-custom-dark {
+    background-color: var(--bs-dark);
+}
+
+.file-list {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.file-card {
+    transition: transform 0.2s ease;
+}
+
+.file-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.api-key-display {
+    background-color: var(--bs-dark);
+    padding: 10px;
+    border-radius: 5px;
+    font-family: monospace;
+    word-break: break-all;
+}
+
+.dashboard-stat-card {
+    border-left: 4px solid var(--bs-primary);
+    transition: all 0.3s;
+}
+
+.dashboard-stat-card:hover {
+    transform: scale(1.03);
+}
+
+.activity-log {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* Override Bootstrap styles */
+.navbar-brand {
+    font-weight: bold;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Login and signup forms */
+.auth-form {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Admin styles */
+.admin-section {
+    padding: 20px 0;
+}
+
+.admin-card {
+    margin-bottom: 20px;
+}
+
+/* Role badges */
+.badge-admin {
+    background-color: var(--bs-danger);
+}
+
+.badge-member {
+    background-color: var(--bs-primary);
+}
+
+.badge-guest {
+    background-color: var(--bs-secondary);
+}
+
+/* Animation for loading */
+.loading-spinner {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* File type icons */
+.file-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+/* Custom alerts */
+.alert-api-key {
+    background-color: var(--bs-dark);
+    color: var(--bs-light);
+    border-color: var(--bs-primary);
+}

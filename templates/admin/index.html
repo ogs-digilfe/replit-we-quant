@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0">Admin Dashboard</h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- User Stats Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stat-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Total Users
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold">{{ user_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('main.admin_users') }}" class="text-decoration-none">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Stats Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stat-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Member Users
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold">{{ member_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('main.admin_users') }}?role=member" class="text-decoration-none">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Stats Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stat-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Total Files
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold">{{ file_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('main.admin_files') }}" class="text-decoration-none">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stat-card h-100">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            API Management
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold">Admin Tools</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-key fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('main.admin_apikeys') }}" class="text-decoration-none">
+                    Manage API Keys <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Quick Action Card -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{{ url_for('main.admin_users') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-cog me-2"></i>Manage Users
+                    </a>
+                    <a href="{{ url_for('main.admin_files') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-file-upload me-2"></i>Manage Files
+                    </a>
+                    <a href="{{ url_for('main.admin_passphrases') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-key me-2"></i>Manage Passphrases
+                    </a>
+                    <a href="{{ url_for('main.admin_apikeys') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-code me-2"></i>Manage API Keys
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent User Activity -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Recent User Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive activity-log">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Time</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        {% if log.user %}
+                                            <a href="{{ url_for('main.admin_edit_user', user_id=log.user.id) }}">
+                                                {{ log.user.username }}
+                                            </a>
+                                        {% else %}
+                                            Anonymous
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ log.action }}</td>
+                                    <td>{{ log.details }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No recent activity</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

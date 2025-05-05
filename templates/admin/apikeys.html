@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}API Key Management - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">API Key Management</li>
+            </ol>
+        </nav>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">API Keys</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This page shows all active API keys in the system. Users can regenerate their own API keys from their profile page.
+                </div>
+                
+                <div class="mb-3">
+                    <input type="text" id="table-search" class="form-control" placeholder="Search API keys...">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover filterable-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>API Key</th>
+                                <th>Created</th>
+                                <th>Last Used</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for api_key in api_keys %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('main.admin_edit_user', user_id=api_key.user.id) }}">
+                                            {{ api_key.user.username }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if api_key.user.role == 'admin' %}
+                                            <span class="badge bg-danger">Admin</span>
+                                        {% elif api_key.user.role == 'member' %}
+                                            <span class="badge bg-primary">Member</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Guest</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="text-monospace api-key-text">{{ api_key.key[:10] }}...{{ api_key.key[-5:] }}</span>
+                                        <button class="btn btn-sm btn-outline-secondary view-full-key" data-key="{{ api_key.key }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                    <td>{{ api_key.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if api_key.last_used %}
+                                            {{ api_key.last_used.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            Never
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if api_key.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning api-key-toggle" 
+                                                    data-id="{{ api_key.id }}" 
+                                                    data-active="{{ api_key.is_active|int }}"
+                                                    title="{{ 'Deactivate' if api_key.is_active else 'Activate' }}">
+                                                <i class="fas {{ 'fa-ban' if api_key.is_active else 'fa-check' }}"></i>
+                                            </button>
+                                            <button class="btn btn-outline-primary api-key-regenerate" 
+                                                    data-user-id="{{ api_key.user.id }}"
+                                                    title="Regenerate API Key">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No API keys found</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Your Admin API Key</h5>
+            </div>
+            <div class="card-body">
+                <p>Use this API key for administrative API operations:</p>
+                
+                {% if current_user.api_keys.filter_by(is_active=True).first() %}
+                    <div class="api-key-display mb-3" id="api-key-display">
+                        {{ current_user.api_keys.filter_by(is_active=True).first().key }}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button id="copy-api-key" class="btn btn-outline-primary">
+                            <i class="fas fa-copy me-2"></i>Copy to Clipboard
+                        </button>
+                        <button id="regenerate-admin-key" class="btn btn-outline-warning confirm-action">
+                            <i class="fas fa-sync-alt me-2"></i>Regenerate Key
+                        </button>
+                    </div>
+                {% else %}
+                    <p class="text-danger">No active API key found. Please generate a new key.</p>
+                    <button id="generate-admin-key" class="btn btn-primary">
+                        <i class="fas fa-key me-2"></i>Generate API Key
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Full API Key Modal -->
+<div class="modal fade" id="viewApiKeyModal" tabindex="-1" aria-labelledby="viewApiKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="viewApiKeyModalLabel">Full API Key</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    This is the full API key. Handle it securely.
+                </div>
+                <div class="api-key-display mb-3" id="full-api-key-display"></div>
+                <button id="copy-full-key" class="btn btn-outline-primary">
+                    <i class="fas fa-copy me-2"></i>Copy to Clipboard
+                </button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Regenerate API Key Confirmation Modal -->
+<div class="modal fade" id="regenerateKeyModal" tabindex="-1" aria-labelledby="regenerateKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="regenerateKeyModalLabel">Regenerate API Key</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> Regenerating this API key will invalidate the previous one. Any applications using the old key will stop working.
+                </div>
+                <p>Are you sure you want to regenerate the API key for user <strong id="regenerate-username"></strong>?</p>
+                <input type="hidden" id="regenerate-user-id">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" id="confirm-regenerate">Regenerate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New API Key Modal -->
+<div class="modal fade" id="newApiKeyModal" tabindex="-1" aria-labelledby="newApiKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="newApiKeyModalLabel">New API Key Generated</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    A new API key has been generated successfully.
+                </div>
+                <p>Here's the new API key:</p>
+                <div class="api-key-display mb-3" id="new-api-key-display"></div>
+                <button id="copy-new-key" class="btn btn-outline-primary">
+                    <i class="fas fa-copy me-2"></i>Copy to Clipboard
+                </button>
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Important:</strong> Make sure to copy this key now. For security reasons, it won't be displayed again in its complete form.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // View full API key
+        const viewFullKeyBtns = document.querySelectorAll('.view-full-key');
+        const fullApiKeyDisplay = document.getElementById('full-api-key-display');
+        const viewApiKeyModal = new bootstrap.Modal(document.getElementById('viewApiKeyModal'));
+        
+        viewFullKeyBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const apiKey = this.getAttribute('data-key');
+                fullApiKeyDisplay.textContent = apiKey;
+                viewApiKeyModal.show();
+            });
+        });
+        
+        // Copy full key to clipboard
+        const copyFullKeyBtn = document.getElementById('copy-full-key');
+        if (copyFullKeyBtn) {
+            copyFullKeyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(fullApiKeyDisplay.textContent.trim())
+                    .then(() => {
+                        const originalText = copyFullKeyBtn.innerHTML;
+                        copyFullKeyBtn.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                        setTimeout(() => {
+                            copyFullKeyBtn.innerHTML = originalText;
+                        }, 2000);
+                    })
+                    .catch(err => {
+                        console.error('Could not copy text: ', err);
+                        alert('Failed to copy API key to clipboard');
+                    });
+            });
+        }
+        
+        // Toggle API key active status
+        const apiKeyToggleBtns = document.querySelectorAll('.api-key-toggle');
+        apiKeyToggleBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const keyId = this.getAttribute('data-id');
+                const currentActive = parseInt(this.getAttribute('data-active'));
+                const newActive = currentActive ? 0 : 1;
+                
+                // API endpoint to toggle API key status would go here
+                // For now, just reload the page
+                alert(`API key status toggle functionality will be implemented. Key ID: ${keyId}, New Status: ${newActive ? 'Active' : 'Inactive'}`);
+                location.reload();
+            });
+        });
+        
+        // Regenerate API key for a user
+        const regenerateKeyBtns = document.querySelectorAll('.api-key-regenerate');
+        const regenerateUserIdInput = document.getElementById('regenerate-user-id');
+        const regenerateUsernameSpan = document.getElementById('regenerate-username');
+        const regenerateKeyModal = new bootstrap.Modal(document.getElementById('regenerateKeyModal'));
+        
+        regenerateKeyBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.getAttribute('data-user-id');
+                const username = this.closest('tr').querySelector('td:first-child').textContent.trim();
+                
+                regenerateUserIdInput.value = userId;
+                regenerateUsernameSpan.textContent = username;
+                regenerateKeyModal.show();
+            });
+        });
+        
+        // Confirm regenerate API key
+        const confirmRegenerateBtn = document.getElementById('confirm-regenerate');
+        const newApiKeyModal = new bootstrap.Modal(document.getElementById('newApiKeyModal'));
+        const newApiKeyDisplay = document.getElementById('new-api-key-display');
+        
+        if (confirmRegenerateBtn) {
+            confirmRegenerateBtn.addEventListener('click', function() {
+                const userId = regenerateUserIdInput.value;
+                
+                // Simulate API call to regenerate key
+                // This would be an actual fetch request in a real implementation
+                setTimeout(() => {
+                    const newKey = generateRandomApiKey(); // Mock function
+                    regenerateKeyModal.hide();
+                    newApiKeyDisplay.textContent = newKey;
+                    newApiKeyModal.show();
+                }, 500);
+            });
+        }
+        
+        // Copy new key to clipboard
+        const copyNewKeyBtn = document.getElementById('copy-new-key');
+        if (copyNewKeyBtn) {
+            copyNewKeyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(newApiKeyDisplay.textContent.trim())
+                    .then(() => {
+                        const originalText = copyNewKeyBtn.innerHTML;
+                        copyNewKeyBtn.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                        setTimeout(() => {
+                            copyNewKeyBtn.innerHTML = originalText;
+                        }, 2000);
+                    })
+                    .catch(err => {
+                        console.error('Could not copy text: ', err);
+                        alert('Failed to copy API key to clipboard');
+                    });
+            });
+        }
+        
+        // Regenerate admin API key
+        const regenerateAdminKeyBtn = document.getElementById('regenerate-admin-key');
+        if (regenerateAdminKeyBtn) {
+            regenerateAdminKeyBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to regenerate your admin API key? Any applications using the current key will stop working.')) {
+                    window.location.href = "{{ url_for('auth.regenerate_apikey') }}";
+                }
+            });
+        }
+        
+        // Mock function to generate a random API key
+        function generateRandomApiKey() {
+            return 'key_' + Array.from({length: 32}, () => 
+                "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 62)]
+            ).join('');
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Sample Data - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Sample Financial Data</h3>
+            </div>
+            <div class="card-body">
+                <p>As a guest user, you can download a sample dataset containing a limited period of financial data. This sample will help you understand the structure and quality of our data before becoming a member.</p>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>The sample data contains a subset of our complete dataset, limited in time range and features.
+                </div>
+                
+                <div class="text-center py-4">
+                    <a href="{{ url_for('main.download_sample') }}" class="btn btn-lg btn-success">
+                        <i class="fas fa-download me-2"></i>Download Sample Data (ZIP)
+                    </a>
+                </div>
+                
+                <h5 class="mt-4">Sample Data Contents</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>File Name</th>
+                                <th>Description</th>
+                                <th>Date Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>sample_stock_prices.parquet</td>
+                                <td>Daily stock prices for major indices</td>
+                                <td>Last 3 months</td>
+                            </tr>
+                            <tr>
+                                <td>sample_financial_statements.parquet</td>
+                                <td>Quarterly financial statements</td>
+                                <td>Last 2 quarters</td>
+                            </tr>
+                            <tr>
+                                <td>sample_fundamentals.parquet</td>
+                                <td>Basic company fundamentals</td>
+                                <td>Most recent quarter</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h5 class="mt-4">Individual Sample Files</h5>
+                <div class="row file-list">
+                    {% if files %}
+                        {% for file in files %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card file-card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-file-alt me-2 text-primary"></i>{{ file.filename }}
+                                        </h5>
+                                        <p class="card-text">{{ file.description or 'No description available' }}</p>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar-alt me-1"></i>
+                                                {% if file.data_date %}
+                                                    Data as of: {{ file.data_date.strftime('%Y-%m-%d') }}
+                                                {% else %}
+                                                    No date information
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                <i class="fas fa-file-download me-1"></i>
+                                                Size: {{ (file.size_bytes / 1024 / 1024) | round(2) }} MB
+                                            </small>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>No sample files are currently available.
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-5 text-center">
+                    <h4>Want full access to our complete dataset?</h4>
+                    <p>Become a member to access the complete historical financial data with unlimited date range.</p>
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>Sign Up for Membership
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

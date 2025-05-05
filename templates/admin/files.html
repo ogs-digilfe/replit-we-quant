@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}File Management - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">File Management</li>
+            </ol>
+        </nav>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">File Management</h5>
+                <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#uploadFileModal">
+                    <i class="fas fa-file-upload me-2"></i>Upload File
+                </button>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-4" id="fileTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="member-tab" data-bs-toggle="tab" data-bs-target="#member-files" type="button" role="tab" aria-controls="member-files" aria-selected="true">
+                            <i class="fas fa-user-check me-2"></i>Member Files
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="guest-tab" data-bs-toggle="tab" data-bs-target="#guest-files" type="button" role="tab" aria-controls="guest-files" aria-selected="false">
+                            <i class="fas fa-user me-2"></i>Guest Files
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="api-tab" data-bs-toggle="tab" data-bs-target="#api-upload" type="button" role="tab" aria-controls="api-upload" aria-selected="false">
+                            <i class="fas fa-code me-2"></i>API Upload
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="fileTabContent">
+                    <!-- Member Files Tab -->
+                    <div class="tab-pane fade show active" id="member-files" role="tabpanel" aria-labelledby="member-tab">
+                        <div class="mb-3">
+                            <input type="text" id="member-search" class="form-control" placeholder="Search member files...">
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover filterable-table">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Filename</th>
+                                        <th>Description</th>
+                                        <th>Data Date</th>
+                                        <th>Size</th>
+                                        <th>Uploaded</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for file in member_files %}
+                                        <tr>
+                                            <td>{{ file.id }}</td>
+                                            <td>{{ file.filename }}</td>
+                                            <td>{{ file.description or 'No description' }}</td>
+                                            <td>
+                                                {% if file.data_date %}
+                                                    {{ file.data_date.strftime('%Y-%m-%d') }}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ (file.size_bytes / 1024 / 1024) | round(2) }} MB</td>
+                                            <td>{{ file.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{{ url_for('api.download_file', file_id=file.id) }}" class="btn btn-outline-primary">
+                                                        <i class="fas fa-download"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-outline-danger confirm-action">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center">No member files found</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Guest Files Tab -->
+                    <div class="tab-pane fade" id="guest-files" role="tabpanel" aria-labelledby="guest-tab">
+                        <div class="mb-3">
+                            <input type="text" id="guest-search" class="form-control" placeholder="Search guest files...">
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover filterable-table">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Filename</th>
+                                        <th>Description</th>
+                                        <th>Data Date</th>
+                                        <th>Size</th>
+                                        <th>Uploaded</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for file in guest_files %}
+                                        <tr>
+                                            <td>{{ file.id }}</td>
+                                            <td>{{ file.filename }}</td>
+                                            <td>{{ file.description or 'No description' }}</td>
+                                            <td>
+                                                {% if file.data_date %}
+                                                    {{ file.data_date.strftime('%Y-%m-%d') }}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ (file.size_bytes / 1024 / 1024) | round(2) }} MB</td>
+                                            <td>{{ file.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{{ url_for('api.download_file', file_id=file.id) }}" class="btn btn-outline-primary">
+                                                        <i class="fas fa-download"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-outline-danger confirm-action">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center">No guest files found</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- API Upload Tab -->
+                    <div class="tab-pane fade" id="api-upload" role="tabpanel" aria-labelledby="api-tab">
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle me-2"></i>API File Upload</h5>
+                            <p>Use your admin API key to upload files through our API endpoint.</p>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header bg-dark">
+                                <h5 class="mb-0 text-white">Your Admin API Key</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if current_user.api_keys.filter_by(is_active=True).first() %}
+                                    <div class="api-key-display mb-2" id="api-key-display">
+                                        {{ current_user.api_keys.filter_by(is_active=True).first().key }}
+                                    </div>
+                                    <button id="copy-api-key" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-copy me-1"></i>Copy to Clipboard
+                                    </button>
+                                {% else %}
+                                    <p>No active API key found. Please generate a new key.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header bg-dark">
+                                <h5 class="mb-0 text-white">API Upload Endpoint</h5>
+                            </div>
+                            <div class="card-body">
+                                <h6>Upload File Endpoint</h6>
+                                <pre class="bg-dark text-light p-2 rounded"><code>POST /api/admin/upload
+Header: X-API-Key: your_admin_api_key
+Content-Type: multipart/form-data
+
+Form Data:
+- file: (parquet file)
+- type: "guest" or "member"
+- description: (optional) file description
+- data_date: (optional) YYYY-MM-DD format</code></pre>
+                                
+                                <h6 class="mt-4">Curl Example</h6>
+                                <pre class="bg-dark text-light p-2 rounded"><code>curl -X POST \
+  -H "X-API-Key: your_admin_api_key" \
+  -F "file=@/path/to/your/file.parquet" \
+  -F "type=member" \
+  -F "description=Stock data for 2023" \
+  -F "data_date=2023-12-31" \
+  https://yourdomain.com/api/admin/upload</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload File Modal -->
+<div class="modal fade" id="uploadFileModal" tabindex="-1" aria-labelledby="uploadFileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="uploadFileModalLabel">Upload File</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('api.upload_file') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="fileUpload" class="form-label">Select Parquet File</label>
+                        <input type="file" class="form-control" id="fileUpload" name="file" accept=".parquet" required>
+                        <div class="form-text">Only .parquet files are allowed</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fileType" class="form-label">File Type</label>
+                        <select class="form-select" id="fileType" name="type" required>
+                            <option value="guest">Guest Access</option>
+                            <option value="member">Member Access</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fileDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="fileDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="dataDate" class="form-label">Data Date (optional)</label>
+                        <input type="date" class="form-control" id="dataDate" name="data_date">
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

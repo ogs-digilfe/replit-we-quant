@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Passphrase Management - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Passphrase Management</li>
+            </ol>
+        </nav>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Passphrase Management</h5>
+                <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addPassphraseModal">
+                    <i class="fas fa-plus me-2"></i>Add Passphrase
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Passphrases</strong> are used by new users to register as members. These passphrases should be shared in your members-only blog post.
+                </div>
+                
+                <div class="mb-3">
+                    <input type="text" id="table-search" class="form-control" placeholder="Search passphrases...">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover filterable-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Passphrase</th>
+                                <th>Description</th>
+                                <th>Created</th>
+                                <th>Expires</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for passphrase in passphrases %}
+                                <tr>
+                                    <td>{{ passphrase.id }}</td>
+                                    <td>{{ passphrase.passphrase }}</td>
+                                    <td>{{ passphrase.description or 'No description' }}</td>
+                                    <td>{{ passphrase.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if passphrase.expires_at %}
+                                            {{ passphrase.expires_at.strftime('%Y-%m-%d') }}
+                                        {% else %}
+                                            Never
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if passphrase.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-primary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editPassphraseModal"
+                                                    data-id="{{ passphrase.id }}"
+                                                    data-passphrase="{{ passphrase.passphrase }}"
+                                                    data-description="{{ passphrase.description or '' }}"
+                                                    data-active="{{ passphrase.is_active|int }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger confirm-action"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deletePassphraseModal"
+                                                    data-id="{{ passphrase.id }}"
+                                                    data-passphrase="{{ passphrase.passphrase }}">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No passphrases found</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">API Endpoints for Passphrases</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-code me-2"></i>
+                    <strong>API Access:</strong> You can also manage passphrases programmatically using the API endpoints below.
+                </div>
+                
+                <h6>Create Passphrase</h6>
+                <pre class="bg-dark text-light p-2 rounded"><code>POST /api/admin/passphrase
+Header: X-API-Key: your_admin_api_key
+Content-Type: application/json
+
+{
+  "action": "create",
+  "passphrase": "your_new_passphrase",
+  "description": "Optional description"
+}</code></pre>
+                
+                <h6 class="mt-4">Update Passphrase</h6>
+                <pre class="bg-dark text-light p-2 rounded"><code>POST /api/admin/passphrase
+Header: X-API-Key: your_admin_api_key
+Content-Type: application/json
+
+{
+  "action": "update",
+  "id": 123,
+  "passphrase": "updated_passphrase",
+  "description": "Updated description",
+  "is_active": true
+}</code></pre>
+                
+                <h6 class="mt-4">Delete Passphrase</h6>
+                <pre class="bg-dark text-light p-2 rounded"><code>POST /api/admin/passphrase
+Header: X-API-Key: your_admin_api_key
+Content-Type: application/json
+
+{
+  "action": "delete",
+  "id": 123
+}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Passphrase Modal -->
+<div class="modal fade" id="addPassphraseModal" tabindex="-1" aria-labelledby="addPassphraseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addPassphraseModalLabel">Add New Passphrase</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-passphrase-form">
+                    <div class="mb-3">
+                        <label for="new-passphrase" class="form-label">Passphrase</label>
+                        <input type="text" class="form-control" id="new-passphrase" name="passphrase" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="new-description" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new-expires" class="form-label">Expiration Date (Optional)</label>
+                        <input type="date" class="form-control" id="new-expires" name="expires_at">
+                        <div class="form-text">Leave blank for no expiration</div>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Passphrase</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Passphrase Modal -->
+<div class="modal fade" id="editPassphraseModal" tabindex="-1" aria-labelledby="editPassphraseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editPassphraseModalLabel">Edit Passphrase</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-passphrase-form">
+                    <input type="hidden" id="edit-id" name="id">
+                    <div class="mb-3">
+                        <label for="edit-passphrase" class="form-label">Passphrase</label>
+                        <input type="text" class="form-control" id="edit-passphrase" name="passphrase" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="edit-description" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-expires" class="form-label">Expiration Date (Optional)</label>
+                        <input type="date" class="form-control" id="edit-expires" name="expires_at">
+                        <div class="form-text">Leave blank for no expiration</div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="edit-active" name="is_active">
+                        <label class="form-check-label" for="edit-active">Active</label>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Passphrase</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Passphrase Modal -->
+<div class="modal fade" id="deletePassphraseModal" tabindex="-1" aria-labelledby="deletePassphraseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deletePassphraseModalLabel">Delete Passphrase</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the passphrase: <strong id="delete-passphrase-display"></strong>?</p>
+                <p class="text-danger">This action cannot be undone.</p>
+                <form id="delete-passphrase-form">
+                    <input type="hidden" id="delete-id" name="id">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-passphrase">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add passphrase form submission
+        const addForm = document.getElementById('add-passphrase-form');
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = {
+                    action: 'create',
+                    passphrase: document.getElementById('new-passphrase').value,
+                    description: document.getElementById('new-description').value
+                };
+                
+                const expiresDate = document.getElementById('new-expires').value;
+                if (expiresDate) {
+                    formData.expires_at = expiresDate;
+                }
+                
+                // Get admin API key
+                const apiKey = document.querySelector('#api-key-display')?.textContent.trim();
+                
+                fetch('/api/admin/passphrase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Close modal and reload page to show the new passphrase
+                        document.querySelector('#addPassphraseModal .btn-close').click();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.error || 'Failed to create passphrase'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to create passphrase. Please try again.');
+                });
+            });
+        }
+        
+        // Edit passphrase modal population
+        const editPassphraseModal = document.getElementById('editPassphraseModal');
+        if (editPassphraseModal) {
+            editPassphraseModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const id = button.getAttribute('data-id');
+                const passphrase = button.getAttribute('data-passphrase');
+                const description = button.getAttribute('data-description');
+                const active = button.getAttribute('data-active') === '1';
+                
+                document.getElementById('edit-id').value = id;
+                document.getElementById('edit-passphrase').value = passphrase;
+                document.getElementById('edit-description').value = description;
+                document.getElementById('edit-active').checked = active;
+            });
+        }
+        
+        // Edit passphrase form submission
+        const editForm = document.getElementById('edit-passphrase-form');
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = {
+                    action: 'update',
+                    id: document.getElementById('edit-id').value,
+                    passphrase: document.getElementById('edit-passphrase').value,
+                    description: document.getElementById('edit-description').value,
+                    is_active: document.getElementById('edit-active').checked
+                };
+                
+                const expiresDate = document.getElementById('edit-expires').value;
+                if (expiresDate) {
+                    formData.expires_at = expiresDate;
+                }
+                
+                // Get admin API key
+                const apiKey = document.querySelector('#api-key-display')?.textContent.trim();
+                
+                fetch('/api/admin/passphrase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Close modal and reload page to show the updated passphrase
+                        document.querySelector('#editPassphraseModal .btn-close').click();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.error || 'Failed to update passphrase'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to update passphrase. Please try again.');
+                });
+            });
+        }
+        
+        // Delete passphrase modal population
+        const deletePassphraseModal = document.getElementById('deletePassphraseModal');
+        if (deletePassphraseModal) {
+            deletePassphraseModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const id = button.getAttribute('data-id');
+                const passphrase = button.getAttribute('data-passphrase');
+                
+                document.getElementById('delete-id').value = id;
+                document.getElementById('delete-passphrase-display').textContent = passphrase;
+            });
+        }
+        
+        // Delete passphrase confirmation
+        const confirmDeleteBtn = document.getElementById('confirm-delete-passphrase');
+        if (confirmDeleteBtn) {
+            confirmDeleteBtn.addEventListener('click', function() {
+                const id = document.getElementById('delete-id').value;
+                const formData = {
+                    action: 'delete',
+                    id: id
+                };
+                
+                // Get admin API key
+                const apiKey = document.querySelector('#api-key-display')?.textContent.trim();
+                
+                fetch('/api/admin/passphrase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Close modal and reload page
+                        document.querySelector('#deletePassphraseModal .btn-close').click();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.error || 'Failed to delete passphrase'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to delete passphrase. Please try again.');
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

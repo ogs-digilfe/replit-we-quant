@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card auth-form shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0 text-center">Login</h3>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-4" id="loginTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="password-tab" data-bs-toggle="tab" data-bs-target="#password-login" type="button" role="tab" aria-controls="password-login" aria-selected="true">
+                            <i class="fas fa-key me-2"></i>Password
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="api-tab" data-bs-toggle="tab" data-bs-target="#api-login" type="button" role="tab" aria-controls="api-login" aria-selected="false">
+                            <i class="fas fa-code me-2"></i>API Key
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="loginTabContent">
+                    <!-- Password Login Form -->
+                    <div class="tab-pane fade show active" id="password-login" role="tabpanel" aria-labelledby="password-tab">
+                        <form method="POST" action="{{ url_for('auth.login') }}">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control" id="username" name="username" required autofocus>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                    <button class="btn btn-outline-secondary password-toggle" type="button" data-target="password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">Remember me</label>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- API Key Login Form -->
+                    <div class="tab-pane fade" id="api-login" role="tabpanel" aria-labelledby="api-tab">
+                        <form method="POST" action="{{ url_for('auth.login_api') }}">
+                            <div class="mb-3">
+                                <label for="api_key" class="form-label">API Key</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                    <input type="text" class="form-control" id="api_key" name="api_key" required>
+                                </div>
+                                <div class="form-text text-muted">
+                                    Enter the API key provided to you during registration.
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login with API Key
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <hr>
+                <div class="text-center">
+                    <p>Don't have an account? <a href="{{ url_for('auth.signup') }}">Sign up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

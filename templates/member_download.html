@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Member Files - Financial Data Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Member Financial Data Files</h3>
+            </div>
+            <div class="card-body">
+                <p>As a member, you have access to our complete financial dataset with full historical coverage. You can download files directly or use our API for programmatic access.</p>
+                
+                <ul class="nav nav-tabs mb-4" id="dataTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="files-tab" data-bs-toggle="tab" data-bs-target="#files-panel" type="button" role="tab" aria-controls="files-panel" aria-selected="true">
+                            <i class="fas fa-file-alt me-2"></i>Browse Files
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="api-tab" data-bs-toggle="tab" data-bs-target="#api-panel" type="button" role="tab" aria-controls="api-panel" aria-selected="false">
+                            <i class="fas fa-code me-2"></i>API Access
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="dataTabContent">
+                    <!-- File Browser Panel -->
+                    <div class="tab-pane fade show active" id="files-panel" role="tabpanel" aria-labelledby="files-tab">
+                        <div class="mb-3">
+                            <input type="text" id="table-search" class="form-control" placeholder="Search files...">
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover filterable-table">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>File Name</th>
+                                        <th>Description</th>
+                                        <th>Data Date</th>
+                                        <th>Size</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if files %}
+                                        {% for file in files %}
+                                            <tr>
+                                                <td>{{ file.filename }}</td>
+                                                <td>{{ file.description or 'No description' }}</td>
+                                                <td>
+                                                    {% if file.data_date %}
+                                                        {{ file.data_date.strftime('%Y-%m-%d') }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ (file.size_bytes / 1024 / 1024) | round(2) }} MB</td>
+                                                <td>
+                                                    <a href="{{ url_for('api.download_file', file_id=file.id) }}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-download me-1"></i>Download
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center">No files available</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- API Access Panel -->
+                    <div class="tab-pane fade" id="api-panel" role="tabpanel" aria-labelledby="api-tab">
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle me-2"></i>Using the API</h5>
+                            <p>Our API allows you to access financial data programmatically. Use your API key to authenticate requests.</p>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header bg-dark">
+                                <h5 class="mb-0 text-white">Your API Key</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if current_user.api_keys.filter_by(is_active=True).first() %}
+                                    <div class="api-key-display mb-2" id="api-key-display">
+                                        {{ current_user.api_keys.filter_by(is_active=True).first().key }}
+                                    </div>
+                                    <button id="copy-api-key" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-copy me-1"></i>Copy to Clipboard
+                                    </button>
+                                {% else %}
+                                    <p>No active API key found. Please generate a new key.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header bg-dark">
+                                <h5 class="mb-0 text-white">API Endpoints</h5>
+                            </div>
+                            <div class="card-body">
+                                <h6>List Available Files</h6>
+                                <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/list
+Header: X-API-Key: your_api_key</code></pre>
+                                
+                                <h6 class="mt-4">Download File</h6>
+                                <pre class="bg-dark text-light p-2 rounded"><code>GET /api/files/download/{file_id}
+Header: X-API-Key: your_api_key
+
+# Optional date filtering
+GET /api/files/download/{file_id}?date_from=2023-01-01
+Header: X-API-Key: your_api_key</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header bg-dark">
+                                <h5 class="mb-0 text-white">Test API Download</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="api-download-form">
+                                    <div class="mb-3">
+                                        <label for="file_id_select" class="form-label">Select File</label>
+                                        <select class="form-select" id="file_id_select" name="file_id" required>
+                                            <option value="">-- Select a file --</option>
+                                            {% for file in files %}
+                                                <option value="{{ file.id }}">{{ file.filename }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="api_key_input" class="form-label">API Key</label>
+                                        <input type="text" class="form-control" id="api_key_input" name="api_key" 
+                                               value="{{ current_user.api_keys.filter_by(is_active=True).first().key if current_user.api_keys.filter_by(is_active=True).first() else '' }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="date_from_input" class="form-label">Date From (Optional)</label>
+                                        <input type="date" class="form-control" id="date_from_input" name="date_from">
+                                        <div class="form-text">Filter data from this date forward. Leave empty for full dataset.</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-download me-1"></i>Test Download
+                                    </button>
+                                    <div id="loading-indicator" class="spinner-border text-primary ms-2 d-none" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </form>
+                                <div id="download-result" class="alert mt-3 d-none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // File search functionality is handled in main.js
+    });
+</script>
+{% endblock %}
