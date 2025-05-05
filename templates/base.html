@@ -19,7 +19,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('main.index') }}">
-                <i class="fas fa-chart-line me-2"></i>Financial Data Portal
+                <i class="fas fa-chart-line me-2"></i>金融データポータル
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -27,29 +27,29 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
+                        <a class="nav-link" href="{{ url_for('main.index') }}">ホーム</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.guest_download') }}">Sample Data</a>
+                        <a class="nav-link" href="{{ url_for('main.guest_download') }}">サンプルデータ</a>
                     </li>
                     {% if current_user.is_authenticated %}
                         {% if current_user.is_admin() %}
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Admin
+                                    管理者
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="adminDropdown">
-                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_dashboard') }}">Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_users') }}">Users</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_files') }}">Files</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_passphrases') }}">Passphrases</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_apikeys') }}">API Keys</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_dashboard') }}">ダッシュボード</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_users') }}">ユーザー管理</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_files') }}">ファイル管理</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_passphrases') }}">パスフレーズ</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.admin_apikeys') }}">APIキー</a></li>
                                 </ul>
                             </li>
                         {% endif %}
                         {% if current_user.is_member() or current_user.is_admin() %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('main.member_files') }}">Member Files</a>
+                                <a class="nav-link" href="{{ url_for('main.member_files') }}">会員ファイル</a>
                             </li>
                         {% endif %}
                     {% endif %}
@@ -60,26 +60,26 @@
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-user me-1"></i>{{ current_user.username }}
                                 {% if current_user.is_admin() %}
-                                    <span class="badge badge-admin ms-1">Admin</span>
+                                    <span class="badge badge-admin ms-1">管理者</span>
                                 {% elif current_user.is_member() %}
-                                    <span class="badge badge-member ms-1">Member</span>
+                                    <span class="badge badge-member ms-1">会員</span>
                                 {% else %}
-                                    <span class="badge badge-guest ms-1">Guest</span>
+                                    <span class="badge badge-guest ms-1">ゲスト</span>
                                 {% endif %}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
-                                <li><a class="dropdown-item" href="{{ url_for('main.profile') }}">Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}">ダッシュボード</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.profile') }}">プロフィール</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">ログアウト</a></li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">ログイン</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.signup') }}">Sign Up</a>
+                            <a class="nav-link" href="{{ url_for('auth.signup') }}">登録</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -109,7 +109,7 @@
     <!-- Footer -->
     <footer class="footer mt-auto py-3 bg-dark">
         <div class="container text-center">
-            <span class="text-muted">Financial Data Portal &copy; 2025</span>
+            <span class="text-muted">金融データポータル &copy; 2025</span>
         </div>
     </footer>
 

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Financial Data Portal - Home{% endblock %}
+{% block title %}金融データポータル - ホーム{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-lg-8 mx-auto text-center mb-5">
-        <h1 class="display-4 mb-4">Financial Data Portal</h1>
-        <p class="lead">Access high-quality financial data in parquet format for market analysis and research.</p>
+        <h1 class="display-4 mb-4">金融データポータル</h1>
+        <p class="lead">市場分析と研究のための高品質な金融データをparquet形式でアクセスできます。</p>
     </div>
 </div>
 
@@ -15,9 +15,9 @@
         <div class="card h-100 file-card">
             <div class="card-body text-center">
                 <i class="fas fa-chart-line file-icon text-primary"></i>
-                <h5 class="card-title">Stock Price Data</h5>
-                <p class="card-text">Access historical stock price data for financial analysis and trading strategies.</p>
-                <a href="{{ url_for('main.guest_download') }}" class="btn btn-outline-primary">Get Sample Data</a>
+                <h5 class="card-title">株価データ</h5>
+                <p class="card-text">金融分析と取引戦略のための株価の履歴データにアクセスできます。</p>
+                <a href="{{ url_for('main.guest_download') }}" class="btn btn-outline-primary">サンプルデータを取得</a>
             </div>
         </div>
     </div>
@@ -25,12 +25,12 @@
         <div class="card h-100 file-card">
             <div class="card-body text-center">
                 <i class="fas fa-file-invoice-dollar file-icon text-success"></i>
-                <h5 class="card-title">Corporate Financial Statements</h5>
-                <p class="card-text">Download financial statements data for fundamental analysis of companies.</p>
+                <h5 class="card-title">企業財務諸表</h5>
+                <p class="card-text">企業の基本的な分析のための財務諸表データをダウンロードできます。</p>
                 {% if current_user.is_authenticated and (current_user.is_member() or current_user.is_admin()) %}
-                    <a href="{{ url_for('main.member_files') }}" class="btn btn-outline-success">Access Full Data</a>
+                    <a href="{{ url_for('main.member_files') }}" class="btn btn-outline-success">完全データにアクセス</a>
                 {% else %}
-                    <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-success">Become a Member</a>
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-success">会員になる</a>
                 {% endif %}
             </div>
         </div>
@@ -39,12 +39,12 @@
         <div class="card h-100 file-card">
             <div class="card-body text-center">
                 <i class="fas fa-building file-icon text-info"></i>
-                <h5 class="card-title">Company Fundamentals</h5>
-                <p class="card-text">Get detailed company fundamentals data for deep market research.</p>
+                <h5 class="card-title">企業のファンダメンタルズ</h5>
+                <p class="card-text">詳細な市場調査のための企業基本データを取得できます。</p>
                 {% if current_user.is_authenticated and (current_user.is_member() or current_user.is_admin()) %}
-                    <a href="{{ url_for('main.member_files') }}" class="btn btn-outline-info">Access Full Data</a>
+                    <a href="{{ url_for('main.member_files') }}" class="btn btn-outline-info">完全データにアクセス</a>
                 {% else %}
-                    <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-info">Become a Member</a>
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-info">会員になる</a>
                 {% endif %}
             </div>
         </div>
@@ -55,56 +55,56 @@
     <div class="col-lg-10 mx-auto">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h3 class="mb-0">About Our Data</h3>
+                <h3 class="mb-0">データについて</h3>
             </div>
             <div class="card-body">
-                <h5>Data Types Available</h5>
-                <p>Our portal provides access to various types of financial data:</p>
+                <h5>利用可能なデータタイプ</h5>
+                <p>当ポータルでは、様々なタイプの金融データを提供しています：</p>
                 <ul>
-                    <li><strong>Stock Price Data:</strong> Historical daily stock prices for major markets</li>
-                    <li><strong>Financial Statements:</strong> Balance sheets, income statements, and cash flow statements</li>
-                    <li><strong>Fundamental Data:</strong> Financial ratios, valuation metrics, and growth rates</li>
+                    <li><strong>株価データ：</strong> 主要市場の株価の日次履歴データ</li>
+                    <li><strong>財務諸表：</strong> 貸借対照表、損益計算書、キャッシュフロー計算書</li>
+                    <li><strong>ファンダメンタルデータ：</strong> 財務比率、評価指標、成長率</li>
                 </ul>
                 
-                <h5>Data Format</h5>
-                <p>All data is provided in Apache Parquet format, which offers:</p>
+                <h5>データ形式</h5>
+                <p>すべてのデータはApache Parquet形式で提供され、以下の特長があります：</p>
                 <ul>
-                    <li>Efficient columnar storage</li>
-                    <li>Excellent compression</li>
-                    <li>Fast query performance</li>
-                    <li>Compatible with pandas, Arrow, Spark, and other data analysis tools</li>
+                    <li>効率的なカラム型ストレージ</li>
+                    <li>優れた圧縮率</li>
+                    <li>高速なクエリパフォーマンス</li>
+                    <li>pandas、Arrow、Sparkなどのデータ分析ツールと互換性あり</li>
                 </ul>
                 
-                <h5>Membership Benefits</h5>
+                <h5>会員特典</h5>
                 <div class="table-responsive">
                     <table class="table table-bordered">
                         <thead class="table-dark">
                             <tr>
-                                <th>Feature</th>
-                                <th>Guest Access</th>
-                                <th>Member Access</th>
+                                <th>機能</th>
+                                <th>ゲストアクセス</th>
+                                <th>会員アクセス</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>Data Time Range</td>
-                                <td>Limited period</td>
-                                <td>Complete historical data</td>
+                                <td>データ期間</td>
+                                <td>期間限定</td>
+                                <td>完全な履歴データ</td>
                             </tr>
                             <tr>
-                                <td>API Access</td>
+                                <td>API アクセス</td>
                                 <td><i class="fas fa-times text-danger"></i></td>
                                 <td><i class="fas fa-check text-success"></i></td>
                             </tr>
                             <tr>
-                                <td>Date Filtering</td>
+                                <td>日付フィルタリング</td>
                                 <td><i class="fas fa-times text-danger"></i></td>
                                 <td><i class="fas fa-check text-success"></i></td>
                             </tr>
                             <tr>
-                                <td>Download Limit</td>
-                                <td>Very limited</td>
-                                <td>High volume allowed</td>
+                                <td>ダウンロード制限</td>
+                                <td>非常に限定的</td>
+                                <td>大量のダウンロードが可能</td>
                             </tr>
                         </tbody>
                     </table>
@@ -112,9 +112,9 @@
                 
                 <div class="mt-4 text-center">
                     {% if not current_user.is_authenticated %}
-                        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Sign Up Now</a>
+                        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">今すぐ登録</a>
                     {% elif not current_user.is_member() and not current_user.is_admin() %}
-                        <p>Upgrade your account to member status to access full data.</p>
+                        <p>完全なデータにアクセスするには、アカウントを会員ステータスにアップグレードしてください。</p>
                     {% endif %}
                 </div>
             </div>
