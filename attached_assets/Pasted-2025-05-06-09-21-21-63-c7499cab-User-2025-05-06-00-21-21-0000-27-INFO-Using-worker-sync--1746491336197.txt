@@ -1,0 +1,148 @@
+2025-05-06 09:21:21.63
+c7499cab
+User
+[2025-05-06 00:21:21 +0000] [27] [INFO] Using worker: sync
+2025-05-06 09:21:21.63
+c7499cab
+User
+[2025-05-06 00:21:21 +0000] [32] [INFO] Booting worker with pid: 32
+2025-05-06 09:21:21.70
+c7499cab
+User
+[2025-05-06 00:21:21 +0000] [33] [INFO] Booting worker with pid: 33
+2025-05-06 09:21:21.78
+c7499cab
+User
+[2025-05-06 00:21:21 +0000] [34] [INFO] Booting worker with pid: 34
+2025-05-06 09:21:21.85
+c7499cab
+User
+[2025-05-06 00:21:21 +0000] [35] [INFO] Booting worker with pid: 35
+2025-05-06 09:21:24.78
+c7499cab
+User
+DEBUG:tzlocal:No explicit setting existed. Use localtime
+2025-05-06 09:21:24.78
+c7499cab
+User
+DEBUG:tzlocal:No explicit setting existed. Use localtime
+2025-05-06 09:21:24.78
+c7499cab
+User
+DEBUG:tzlocal:No explicit setting existed. Use localtime
+2025-05-06 09:21:24.78
+c7499cab
+User
+DEBUG:tzlocal:No explicit setting existed. Use localtime
+2025-05-06 09:21:24.78
+c7499cab
+User
+/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/tzlocal/unix.py:207: UserWarning: Can not find any timezone configuration, defaulting to UTC.
+2025-05-06 09:21:24.78
+c7499cab
+User
+warnings.warn("Can not find any timezone configuration, defaulting to UTC.")
+2025-05-06 09:21:24.78
+c7499cab
+User
+/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/tzlocal/unix.py:207: UserWarning: Can not find any timezone configuration, defaulting to UTC.
+2025-05-06 09:21:24.78
+c7499cab
+User
+warnings.warn("Can not find any timezone configuration, defaulting to UTC.")
+2025-05-06 09:21:24.78
+c7499cab
+User
+/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/tzlocal/unix.py:207: UserWarning: Can not find any timezone configuration, defaulting to UTC.
+2025-05-06 09:21:24.78
+c7499cab
+User
+warnings.warn("Can not find any timezone configuration, defaulting to UTC.")
+2025-05-06 09:21:24.79
+c7499cab
+User
+/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/tzlocal/unix.py:207: UserWarning: Can not find any timezone configuration, defaulting to UTC.
+2025-05-06 09:21:24.79
+c7499cab
+User
+warnings.warn("Can not find any timezone configuration, defaulting to UTC.")
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Added job "cleanup_temp_files" to job store "default"
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Added job "cleanup_temp_files" to job store "default"
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Added job "cleanup_temp_files" to job store "default"
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Added job "cleanup_temp_files" to job store "default"
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Scheduler started
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Scheduler started
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Scheduler started
+2025-05-06 09:21:31.76
+c7499cab
+User
+INFO:apscheduler.scheduler:Scheduler started
+2025-05-06 09:21:31.76
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Looking for jobs to run
+2025-05-06 09:21:31.76
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Looking for jobs to run
+2025-05-06 09:21:31.76
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Looking for jobs to run
+2025-05-06 09:21:31.77
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Next wakeup is due at 2025-05-06 02:21:31.765471+00:00 (in 7199.995540 seconds)
+2025-05-06 09:21:31.77
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Next wakeup is due at 2025-05-06 02:21:31.763737+00:00 (in 7199.993754 seconds)
+2025-05-06 09:21:31.77
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Looking for jobs to run
+2025-05-06 09:21:31.77
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Next wakeup is due at 2025-05-06 02:21:31.765063+00:00 (in 7199.994859 seconds)
+2025-05-06 09:21:31.77
+c7499cab
+User
+DEBUG:apscheduler.scheduler:Next wakeup is due at 2025-05-06 02:21:31.764163+00:00 (in 7199.993871 seconds)
