@@ -54,7 +54,13 @@ class User(UserMixin, db.Model):
 
 @login_manager.user_loader
 def load_user(id):
-    return User.query.get(int(id))
+    try:
+        # Try to get the user from the database
+        return User.query.get(int(id))
+    except Exception as e:
+        # Log the error but don't crash
+        print(f"Error loading user {id}: {str(e)}")
+        return None  # Return None to indicate the user couldn't be loaded
 
 class ApiKey(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -90,7 +96,7 @@ class FileMetadata(db.Model):
     description = db.Column(db.Text)
     size_bytes = db.Column(db.Integer)
     data_date = db.Column(db.Date, nullable=True)
-    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    uploaded_at = db.Column(db.DateTime, default=utcnow)
     uploaded_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     
     uploader = db.relationship('User', backref='uploaded_files')
@@ -104,7 +110,7 @@ class UserLog(db.Model):
     action = db.Column(db.String(64), nullable=False)
     details = db.Column(db.Text)
     ip_address = db.Column(db.String(64))
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    timestamp = db.Column(db.DateTime, default=utcnow)
     
     def __repr__(self):
         return f'<UserLog {self.action} by User {self.user_id}>'
@@ -115,7 +121,7 @@ class BatchLog(db.Model):
     status = db.Column(db.String(32), nullable=False)  # 'success', 'failed'
     details = db.Column(db.Text)
     affected_items = db.Column(db.Integer, default=0)
-    start_time = db.Column(db.DateTime, default=datetime.utcnow)
+    start_time = db.Column(db.DateTime, default=utcnow)
     end_time = db.Column(db.DateTime)
     
     def __repr__(self):

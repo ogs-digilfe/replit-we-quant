@@ -1,12 +1,21 @@
 import os
 import shutil
 import time
+import logging
+import pytz
 from datetime import datetime, timedelta
 from functools import wraps
 from flask import redirect, url_for, flash, current_app, abort
 from flask_login import current_user
 from app import db
 from models import UserLog, BatchLog
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 def admin_required(f):
     """Decorator to require admin role for a view."""

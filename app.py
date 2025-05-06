@@ -31,6 +31,26 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 # Configure the application
 app.config.from_object('config')
 
+# Remove existing SQLALCHEMY_ENGINE_OPTIONS if any to avoid duplicates
+if 'SQLALCHEMY_ENGINE_OPTIONS' in app.config:
+    del app.config['SQLALCHEMY_ENGINE_OPTIONS']
+
+# Configure database connection settings
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    'pool_pre_ping': True,  # Check if connection is valid before using it
+    'pool_recycle': 280,    # Recycle connections after 280 seconds (before PostgreSQL default of 300s)
+    'pool_timeout': 30,     # Wait 30 seconds for connection to be available
+    'pool_size': 5,         # Maximum number of connections to keep
+    'max_overflow': 10,     # Maximum number of connections above pool_size
+    'connect_args': {
+        'connect_timeout': 10,  # Connection timeout in seconds
+        'application_name': 'WE-QUANTS',  # Application name for easier identification in logs
+        'keepalives': 1,          # Enable TCP keepalives
+        'keepalives_idle': 30,    # Seconds of inactivity before sending keepalive
+        'keepalives_interval': 10 # Seconds between keepalive probes
+    }
+}
+
 # Initialize extensions with the app
 db.init_app(app)
 login_manager.init_app(app)
