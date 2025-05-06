@@ -1,0 +1,147 @@
+2025-05-06 15:53:52.77
+046e4881
+User
+session.execute(
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2365, in execute
+2025-05-06 15:53:52.77
+046e4881
+User
+return self._execute_internal(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^^^^^^^^^^^^^^^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2251, in _execute_internal
+2025-05-06 15:53:52.77
+046e4881
+User
+result: Result[Any] = compile_state_cls.orm_execute_statement(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+2025-05-06 15:53:52.77
+046e4881
+User
+result = conn.execute(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^^^^^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+2025-05-06 15:53:52.77
+046e4881
+User
+return meth(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 523, in _execute_on_connection
+2025-05-06 15:53:52.77
+046e4881
+User
+return connection._execute_clauseelement(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1638, in _execute_clauseelement
+2025-05-06 15:53:52.77
+046e4881
+User
+ret = self._execute_context(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^^^^^^^^^^^^^^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1843, in _execute_context
+2025-05-06 15:53:52.77
+046e4881
+User
+return self._exec_single_context(
+2025-05-06 15:53:52.77
+046e4881
+User
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1983, in _exec_single_context
+2025-05-06 15:53:52.77
+046e4881
+User
+self._handle_dbapi_exception(
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2352, in _handle_dbapi_exception
+2025-05-06 15:53:52.77
+046e4881
+User
+raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1964, in _exec_single_context
+2025-05-06 15:53:52.77
+046e4881
+User
+self.dialect.do_execute(
+2025-05-06 15:53:52.77
+046e4881
+User
+File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 945, in do_execute
+2025-05-06 15:53:52.77
+046e4881
+User
+cursor.execute(statement, parameters)
+2025-05-06 15:53:52.77
+046e4881
+User
+sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) SSL connection has been closed unexpectedly
+2025-05-06 15:53:52.77
+046e4881
+User
+2025-05-06 15:53:52.77
+046e4881
+User
+[SQL: SELECT "user".id AS user_id, "user".username AS user_username, "user".email AS user_email, "user".password_hash AS user_password_hash, "user".role AS user_role, "user".download_count AS user_download_count, "user".max_downloads AS user_max_downloads, "user".created_at AS user_created_at, "user".last_login AS user_last_login, "user".is_active AS user_is_active
+2025-05-06 15:53:52.77
+046e4881
+User
+FROM "user"
+2025-05-06 15:53:52.77
+046e4881
+User
+WHERE "user".id = %(pk_1)s]
+2025-05-06 15:53:52.77
+046e4881
+User
+[parameters: {'pk_1': 1}]
+2025-05-06 15:53:52.77
+046e4881
+User
+(Background on this error at: https://sqlalche.me/e/20/e3q8)

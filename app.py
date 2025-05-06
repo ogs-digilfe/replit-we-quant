@@ -37,17 +37,24 @@ if 'SQLALCHEMY_ENGINE_OPTIONS' in app.config:
 
 # Configure database connection settings
 app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-    'pool_pre_ping': True,  # Check if connection is valid before using it
-    'pool_recycle': 280,    # Recycle connections after 280 seconds (before PostgreSQL default of 300s)
-    'pool_timeout': 30,     # Wait 30 seconds for connection to be available
-    'pool_size': 5,         # Maximum number of connections to keep
-    'max_overflow': 10,     # Maximum number of connections above pool_size
+    'pool_pre_ping': True,       # Check if connection is valid before using it
+    'pool_recycle': 60,          # Recycle connections every 60 seconds (very conservative)
+    'pool_timeout': 20,          # Wait 20 seconds for connection to be available
+    'pool_size': 5,              # Maximum number of connections to keep
+    'max_overflow': 5,           # Maximum number of connections above pool_size
+    'poolclass': None,           # Use QueuePool by default  
+    'execution_options': {
+        "isolation_level": "READ COMMITTED"  # Good isolation level for web applications
+    },
     'connect_args': {
-        'connect_timeout': 10,  # Connection timeout in seconds
+        'connect_timeout': 10,       # Connection timeout in seconds
         'application_name': 'WE-QUANTS',  # Application name for easier identification in logs
-        'keepalives': 1,          # Enable TCP keepalives
-        'keepalives_idle': 30,    # Seconds of inactivity before sending keepalive
-        'keepalives_interval': 10 # Seconds between keepalive probes
+        'keepalives': 1,             # Enable TCP keepalives
+        'keepalives_idle': 30,       # Seconds of inactivity before sending keepalive
+        'keepalives_interval': 10,   # Seconds between keepalive probes
+        'keepalives_count': 5,       # Number of retransmissions of keepalives
+        'sslmode': 'prefer',         # Prefer SSL but allow fallback to non-SSL
+        'options': '-c statement_timeout=15000'  # 15 second statement timeout
     }
 }
 
