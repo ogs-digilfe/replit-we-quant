@@ -25,7 +25,7 @@ class User(UserMixin, db.Model):
     max_downloads = db.Column(db.Integer, default=100)
     created_at = db.Column(db.DateTime, default=utcnow)
     last_login = db.Column(db.DateTime)
-    is_active = db.Column(db.Boolean, default=True)
+    account_active = db.Column(db.Boolean, default=True)
     
     api_keys = db.relationship('ApiKey', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     logs = db.relationship('UserLog', backref='user', lazy='dynamic', cascade='all, delete-orphan')
@@ -49,6 +49,11 @@ class User(UserMixin, db.Model):
         self.download_count += 1
         db.session.commit()
     
+    @property
+    def is_active(self):
+        """Required by Flask-Login, returns account status."""
+        return self.account_active
+        
     def __repr__(self):
         return f'<User {self.username}>'
 

@@ -25,6 +25,7 @@ def login():
             flash('Invalid username or password.', 'danger')
             return render_template('login.html')
         
+        # is_active is now a property that returns account_active
         if not user.is_active:
             flash('Your account is disabled. Please contact the administrator.', 'danger')
             return render_template('login.html')
