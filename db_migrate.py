@@ -18,18 +18,18 @@ def migrate_user_is_active():
         if 'is_active' in columns and 'account_active' in columns:
             print("Both columns exist. Copying data from is_active to account_active...")
             
-            # Copy data from is_active to account_active
-            users = User.query.all()
-            for user in users:
-                # Access is_active directly as a column to bypass the property
-                user.account_active = db.session.execute(
-                    db.select(User.is_active).where(User.id == user.id)
-                ).scalar_one()
-            
-            db.session.commit()
-            print(f"Migration completed. Updated {len(users)} user records.")
-            
-            return True
+            try:
+                # Using direct SQL to copy the data
+                conn.execute(db.text("""
+                    UPDATE "user" SET account_active = is_active
+                """))
+                conn.commit()
+                print("Migration completed. Data copied from is_active to account_active.")
+                return True
+            except Exception as e:
+                print(f"Error during migration: {str(e)}")
+                return False
+                
         elif 'account_active' in columns and 'is_active' not in columns:
             print("Migration already complete (account_active exists, is_active doesn't).")
             return True

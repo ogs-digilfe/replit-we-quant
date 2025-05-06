@@ -121,7 +121,7 @@ def admin_edit_user(user_id):
         user.email = email
         user.role = role
         user.max_downloads = int(max_downloads)
-        user.is_active = is_active
+        user.account_active = is_active  # Use account_active field instead of is_active property
         
         # If password provided, update it
         password = request.form.get('password')
