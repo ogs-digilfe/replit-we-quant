@@ -5,11 +5,10 @@ channel = "stable-24_05"
 packages = ["arrow-cpp", "glibcLocales", "openssl", "pkg-config", "postgresql"]
 
 [deployment]
-deploymentTarget = "autoscale"
-run = ["sh", "-c", "gunicorn --bind 0.0.0.0:5000 --workers 4 --timeout 60 main:app"]
+deploymentTarget = "gce"
+run = ["sh", "-c", "gunicorn --bind 0.0.0.0:5000 --workers 2 --timeout 60 main:app"]
 
 [workflows]
-runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"

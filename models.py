@@ -1,9 +1,14 @@
 from datetime import datetime
+import pytz
 from app import db, login_manager
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 import uuid
 import secrets
+
+# UTC timezone for database timestamps
+def utcnow():
+    return datetime.now(pytz.UTC)
 
 # User roles
 ROLE_GUEST = 'guest'
@@ -18,7 +23,7 @@ class User(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False, default=ROLE_GUEST)
     download_count = db.Column(db.Integer, default=0)
     max_downloads = db.Column(db.Integer, default=100)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
     last_login = db.Column(db.DateTime)
     is_active = db.Column(db.Boolean, default=True)
     
@@ -55,7 +60,7 @@ class ApiKey(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     key = db.Column(db.String(64), unique=True, nullable=False, index=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
     last_used = db.Column(db.DateTime)
     is_active = db.Column(db.Boolean, default=True)
     
@@ -70,7 +75,7 @@ class Passphrase(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     passphrase = db.Column(db.String(128), unique=True, nullable=False)
     description = db.Column(db.String(256))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
     expires_at = db.Column(db.DateTime, nullable=True)
     is_active = db.Column(db.Boolean, default=True)
     

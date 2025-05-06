@@ -1,5 +1,6 @@
 import os
 import logging
+import pytz
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
@@ -18,7 +19,9 @@ class Base(DeclarativeBase):
 # Initialize extensions
 db = SQLAlchemy(model_class=Base)
 login_manager = LoginManager()
-scheduler = BackgroundScheduler()
+scheduler = BackgroundScheduler({
+    'apscheduler.timezone': pytz.UTC
+})
 
 # Create the Flask application
 app = Flask(__name__)
@@ -74,7 +77,7 @@ def initialize():
 @app.context_processor
 def utility_processor():
     return {
-        'now': datetime.now
+        'now': lambda: datetime.now(pytz.UTC)
     }
 
 # Use with_app_context to initialize scheduler

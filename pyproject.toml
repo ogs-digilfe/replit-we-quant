@@ -14,4 +14,6 @@ dependencies = [
     "apscheduler>=3.11.0",
     "pandas>=2.2.3",
     "pyarrow>=20.0.0",
+    "sqlalchemy>=2.0.40",
+    "werkzeug>=3.1.3",
 ]
