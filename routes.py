@@ -120,7 +120,7 @@ def admin_edit_user(user_id):
         user.username = username
         user.email = email
         user.role = role
-        user.max_downloads = int(max_downloads)
+        user.max_downloads = int(max_downloads) if max_downloads and max_downloads.isdigit() else 100
         user.account_active = is_active  # Use account_active field instead of is_active property
         
         # If password provided, update it
@@ -169,9 +169,92 @@ def admin_files():
 @admin_required
 def admin_passphrases():
     """Passphrase management for admins."""
-    from models import Passphrase
+    from models import Passphrase, ApiKey
     passphrases = Passphrase.query.all()
-    return render_template('admin/passphrases.html', passphrases=passphrases)
+    
+    # Get current user's API key for AJAX requests
+    api_key = ApiKey.query.filter_by(user_id=current_user.id, is_active=True).first()
+    
+    return render_template('admin/passphrases.html', 
+                          passphrases=passphrases,
+                          user_api_key=api_key.key if api_key else None)
+
+@main_bp.route('/admin/passphrases/add', methods=['POST'])
+@admin_required
+def admin_add_passphrase():
+    """Add new passphrase via web form."""
+    from models import Passphrase
+    
+    passphrase = request.form.get('passphrase')
+    description = request.form.get('description', '')
+    
+    if not passphrase:
+        flash('Passphrase is required.', 'danger')
+        return redirect(url_for('main.admin_passphrases'))
+    
+    # Check if passphrase already exists
+    if Passphrase.query.filter_by(passphrase=passphrase).first():
+        flash('Passphrase already exists.', 'danger')
+        return redirect(url_for('main.admin_passphrases'))
+    
+    # Create new passphrase
+    new_passphrase = Passphrase()
+    new_passphrase.passphrase = passphrase
+    new_passphrase.description = description
+    
+    db.session.add(new_passphrase)
+    db.session.commit()
+    
+    log_user_action(current_user.id, 'create_passphrase', f'Created passphrase: {passphrase[:5]}...')
+    
+    flash('Passphrase created successfully.', 'success')
+    return redirect(url_for('main.admin_passphrases'))
+
+@main_bp.route('/admin/passphrases/<int:passphrase_id>/edit', methods=['POST'])
+@admin_required
+def admin_edit_passphrase(passphrase_id):
+    """Edit passphrase via web form."""
+    from models import Passphrase
+    
+    passphrase_obj = Passphrase.query.get_or_404(passphrase_id)
+    
+    new_passphrase = request.form.get('passphrase')
+    description = request.form.get('description')
+    is_active = 'is_active' in request.form
+    
+    # Update passphrase
+    if new_passphrase:
+        passphrase_obj.passphrase = new_passphrase
+    if description is not None:
+        passphrase_obj.description = description
+    passphrase_obj.is_active = is_active
+    
+    db.session.commit()
+    
+    log_user_action(current_user.id, 'edit_passphrase', f'Updated passphrase ID: {passphrase_id}')
+    
+    flash('Passphrase updated successfully.', 'success')
+    return redirect(url_for('main.admin_passphrases'))
+
+@main_bp.route('/admin/passphrases/<int:passphrase_id>/delete', methods=['POST'])
+@admin_required
+def admin_delete_passphrase(passphrase_id):
+    """Delete passphrase via web form."""
+    from models import Passphrase
+    
+    passphrase_obj = Passphrase.query.get_or_404(passphrase_id)
+    
+    # Store passphrase for logging before deletion
+    passphrase_text = passphrase_obj.passphrase
+    
+    # Delete passphrase
+    db.session.delete(passphrase_obj)
+    db.session.commit()
+    
+    log_user_action(current_user.id, 'delete_passphrase', f'Deleted passphrase: {passphrase_text[:5]}...')
+    
+    flash('Passphrase deleted successfully.', 'success')
+    return redirect(url_for('main.admin_passphrases'))
 
 @main_bp.route('/admin/apikeys')
 @admin_required

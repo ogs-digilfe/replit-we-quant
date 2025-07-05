@@ -25,6 +25,16 @@
                     <strong>Passphrases</strong> are used by new users to register as members. These passphrases should be shared in your members-only blog post.
                 </div>
                 
+                {% if user_api_key %}
+                <!-- Hidden API key for JavaScript access -->
+                <div id="api-key-display" style="display: none;">{{ user_api_key }}</div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> No active API key found. Please generate an API key to use these management features.
+                </div>
+                {% endif %}
+                
                 <div class="mb-3">
                     <input type="text" id="table-search" class="form-control" placeholder="Search passphrases...">
                 </div>
@@ -152,7 +162,7 @@ Content-Type: application/json
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="add-passphrase-form">
+                <form action="{{ url_for('main.admin_add_passphrase') }}" method="POST">
                     <div class="mb-3">
                         <label for="new-passphrase" class="form-label">Passphrase</label>
                         <input type="text" class="form-control" id="new-passphrase" name="passphrase" required>
@@ -160,11 +170,6 @@ Content-Type: application/json
                     <div class="mb-3">
                         <label for="new-description" class="form-label">Description</label>
                         <textarea class="form-control" id="new-description" name="description" rows="3"></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label for="new-expires" class="form-label">Expiration Date (Optional)</label>
-                        <input type="date" class="form-control" id="new-expires" name="expires_at">
-                        <div class="form-text">Leave blank for no expiration</div>
                     </div>
                     <div class="text-end">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -185,7 +190,7 @@ Content-Type: application/json
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="edit-passphrase-form">
+                <form action="" method="POST" id="edit-passphrase-form">
                     <input type="hidden" id="edit-id" name="id">
                     <div class="mb-3">
                         <label for="edit-passphrase" class="form-label">Passphrase</label>
@@ -194,11 +199,6 @@ Content-Type: application/json
                     <div class="mb-3">
                         <label for="edit-description" class="form-label">Description</label>
                         <textarea class="form-control" id="edit-description" name="description" rows="3"></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label for="edit-expires" class="form-label">Expiration Date (Optional)</label>
-                        <input type="date" class="form-control" id="edit-expires" name="expires_at">
-                        <div class="form-text">Leave blank for no expiration</div>
                     </div>
                     <div class="mb-3 form-check">
                         <input type="checkbox" class="form-check-input" id="edit-active" name="is_active">
@@ -225,13 +225,13 @@ Content-Type: application/json
             <div class="modal-body">
                 <p>Are you sure you want to delete the passphrase: <strong id="delete-passphrase-display"></strong>?</p>
                 <p class="text-danger">This action cannot be undone.</p>
-                <form id="delete-passphrase-form">
+                <form action="" method="POST" id="delete-passphrase-form">
                     <input type="hidden" id="delete-id" name="id">
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </div>
                 </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-danger" id="confirm-delete-passphrase">Delete</button>
             </div>
         </div>
     </div>
@@ -241,50 +241,6 @@ Content-Type: application/json
 {% block scripts %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Add passphrase form submission
-        const addForm = document.getElementById('add-passphrase-form');
-        if (addForm) {
-            addForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                const formData = {
-                    action: 'create',
-                    passphrase: document.getElementById('new-passphrase').value,
-                    description: document.getElementById('new-description').value
-                };
-                
-                const expiresDate = document.getElementById('new-expires').value;
-                if (expiresDate) {
-                    formData.expires_at = expiresDate;
-                }
-                
-                // Get admin API key
-                const apiKey = document.querySelector('#api-key-display')?.textContent.trim();
-                
-                fetch('/api/admin/passphrase', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-API-Key': apiKey
-                    },
-                    body: JSON.stringify(formData)
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        // Close modal and reload page to show the new passphrase
-                        document.querySelector('#addPassphraseModal .btn-close').click();
-                        location.reload();
-                    } else {
-                        alert('Error: ' + (data.error || 'Failed to create passphrase'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Failed to create passphrase. Please try again.');
-                });
-            });
-        }
-        
         // Edit passphrase modal population
         const editPassphraseModal = document.getElementById('editPassphraseModal');
         if (editPassphraseModal) {
@@ -295,56 +251,15 @@ Content-Type: application/json
                 const description = button.getAttribute('data-description');
                 const active = button.getAttribute('data-active') === '1';
                 
+                // Populate form fields
                 document.getElementById('edit-id').value = id;
                 document.getElementById('edit-passphrase').value = passphrase;
-                document.getElementById('edit-description').value = description;
+                document.getElementById('edit-description').value = description || '';
                 document.getElementById('edit-active').checked = active;
-            });
-        }
-        
-        // Edit passphrase form submission
-        const editForm = document.getElementById('edit-passphrase-form');
-        if (editForm) {
-            editForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                const formData = {
-                    action: 'update',
-                    id: document.getElementById('edit-id').value,
-                    passphrase: document.getElementById('edit-passphrase').value,
-                    description: document.getElementById('edit-description').value,
-                    is_active: document.getElementById('edit-active').checked
-                };
                 
-                const expiresDate = document.getElementById('edit-expires').value;
-                if (expiresDate) {
-                    formData.expires_at = expiresDate;
-                }
-                
-                // Get admin API key
-                const apiKey = document.querySelector('#api-key-display')?.textContent.trim();
-                
-                fetch('/api/admin/passphrase', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-API-Key': apiKey
-                    },
-                    body: JSON.stringify(formData)
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        // Close modal and reload page to show the updated passphrase
-                        document.querySelector('#editPassphraseModal .btn-close').click();
-                        location.reload();
-                    } else {
-                        alert('Error: ' + (data.error || 'Failed to update passphrase'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Failed to update passphrase. Please try again.');
-                });
+                // Set form action URL
+                const form = document.getElementById('edit-passphrase-form');
+                form.action = `/admin/passphrases/${id}/edit`;
             });
         }
         
@@ -356,45 +271,27 @@ Content-Type: application/json
                 const id = button.getAttribute('data-id');
                 const passphrase = button.getAttribute('data-passphrase');
                 
+                // Populate display and hidden field
                 document.getElementById('delete-id').value = id;
                 document.getElementById('delete-passphrase-display').textContent = passphrase;
+                
+                // Set form action URL
+                const form = document.getElementById('delete-passphrase-form');
+                form.action = `/admin/passphrases/${id}/delete`;
             });
         }
         
-        // Delete passphrase confirmation
-        const confirmDeleteBtn = document.getElementById('confirm-delete-passphrase');
-        if (confirmDeleteBtn) {
-            confirmDeleteBtn.addEventListener('click', function() {
-                const id = document.getElementById('delete-id').value;
-                const formData = {
-                    action: 'delete',
-                    id: id
-                };
+        // Table search functionality
+        const searchInput = document.getElementById('table-search');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                const table = document.querySelector('.filterable-table tbody');
+                const rows = table.querySelectorAll('tr');
                 
-                // Get admin API key
-                const apiKey = document.querySelector('#api-key-display')?.textContent.trim();
-                
-                fetch('/api/admin/passphrase', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-API-Key': apiKey
-                    },
-                    body: JSON.stringify(formData)
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        // Close modal and reload page
-                        document.querySelector('#deletePassphraseModal .btn-close').click();
-                        location.reload();
-                    } else {
-                        alert('Error: ' + (data.error || 'Failed to delete passphrase'));
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Failed to delete passphrase. Please try again.');
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
                 });
             });
         }
