@@ -65,7 +65,8 @@ def dashboard():
 @login_required
 def profile():
     """User profile page."""
-    return render_template('member/profile.html')
+    from models import UserLog
+    return render_template('member/profile.html', UserLog=UserLog)
 
 @main_bp.route('/member/files')
 @login_required
@@ -107,6 +108,7 @@ def admin_users():
 @admin_required
 def admin_edit_user(user_id):
     """Edit user page for admins."""
+    from models import UserLog
     user = User.query.get_or_404(user_id)
     
     if request.method == 'POST':
@@ -134,7 +136,7 @@ def admin_edit_user(user_id):
         flash('User updated successfully.', 'success')
         return redirect(url_for('main.admin_users'))
     
-    return render_template('admin/edit_user.html', user=user)
+    return render_template('admin/edit_user.html', user=user, UserLog=UserLog)
 
 @main_bp.route('/admin/users/<int:user_id>/delete', methods=['POST'])
 @admin_required

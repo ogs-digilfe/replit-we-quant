@@ -192,7 +192,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for log in current_user.logs.order_by(models.UserLog.timestamp.desc()).limit(10).all() %}
+                            {% for log in current_user.logs.order_by(UserLog.timestamp.desc()).limit(10).all() %}
                                 <tr>
                                     <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
                                     <td>{{ log.action }}</td>
