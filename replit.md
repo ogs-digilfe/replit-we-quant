@@ -114,6 +114,12 @@ The application follows a traditional Flask web application architecture with cl
 
 ## Changelog
 
+- August 10, 2025. Complete WE-QUANTS application implementation
+  - Role-based access control (guest, member, admin)
+  - Administrative passphrase management system
+  - PostgreSQL database integration with connection stability improvements
+  - API key management for programmatic access
+  - File management and download functionality
 - July 05, 2025. Initial setup
 
 ## User Preferences
