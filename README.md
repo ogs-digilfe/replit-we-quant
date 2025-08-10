@@ -104,3 +104,9 @@ gunicorn --bind 0.0.0.0:5000 --reuse-port --reload main:app
 ## ライセンス
 
 このプロジェクトは[ライセンス]の下で公開されています。
+
+---
+
+**WE-QUANTS Financial Data Portal** - 金融データ管理のための包括的なWebアプリケーション
+
+最終更新: 2025年8月10日
